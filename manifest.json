@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#e8ff47">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trainer">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192x192.png">
+<title>Brian's Daily Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--surface:#12121a;--card:#1a1a26;
+  --accent:#e8ff47;--accent2:#ff6b35;--text:#f0f0f8;--muted:#6b6b80;
+  --rest:#3b82f6;--success:#22c55e;--border:rgba(255,255,255,0.07);
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;
+  display:flex;flex-direction:column;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);
+  touch-action:manipulation;}
+header{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--accent);line-height:1;}
+.logo-sub{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.hdr-stats{display:flex;gap:14px;}
+.hdr-stat{text-align:center;}
+.hdr-val{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--accent);line-height:1;}
+.hdr-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;}
+.tab{flex:1;padding:9px;text-align:center;font-size:11px;font-weight:600;
+  color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;
+  text-transform:uppercase;letter-spacing:1px;transition:all 0.2s;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.panel{display:none;flex:1;overflow-y:auto;flex-direction:column;}
+.panel.active{display:flex;}
+#panel-workout{align-items:center;padding:14px 14px 20px;gap:10px;}
+
+/* START */
+.start-screen{text-align:center;padding:20px 12px;width:100%;}
+.start-title{font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--accent);letter-spacing:3px;}
+.start-sub{color:var(--muted);font-size:13px;margin:6px 0 16px;line-height:1.5;}
+.start-stats{display:flex;gap:20px;justify-content:center;margin-bottom:16px;}
+.ss-item{text-align:center;}
+.ss-val{font-family:'Bebas Neue',sans-serif;font-size:34px;color:var(--accent2);}
+.ss-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.topic-pills{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:20px;}
+.topic-pill{padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1px;}
+
+/* EXERCISE */
+.phase-badge{display:inline-block;padding:3px 12px;border-radius:20px;
+  font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:2px;}
+.badge-core{background:rgba(232,255,71,0.12);color:var(--accent);}
+.badge-standing{background:rgba(255,107,53,0.12);color:var(--accent2);}
+.badge-rest{background:rgba(59,130,246,0.12);color:var(--rest);}
+.badge-cardio{background:rgba(34,197,94,0.12);color:var(--success);}
+.ex-big-title{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:1px;line-height:1.1;text-align:center;}
+.ex-big-title.rest-col{color:var(--rest);}
+.target-pill{background:var(--card);border:1px solid var(--border);
+  border-radius:24px;padding:5px 14px;font-size:11px;text-align:center;}
+.target-pill span{color:var(--accent);font-weight:600;}
+
+/* TIMER */
+.timer-wrap{position:relative;width:170px;height:170px;flex-shrink:0;}
+.timer-svg{transform:rotate(-90deg);width:170px;height:170px;}
+.timer-bg{fill:none;stroke:var(--card);stroke-width:10;}
+.timer-prog{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 0.5s linear,stroke 0.3s;}
+.timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.timer-digits{font-family:'Bebas Neue',sans-serif;font-size:46px;letter-spacing:2px;line-height:1;}
+.timer-sub{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;}
+
+/* KNOWLEDGE CARD */
+.knowledge-card{width:100%;border-radius:12px;padding:12px 14px;border:1px solid var(--border);position:relative;overflow:hidden;}
+.kc-topic-bar{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
+.kc-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.kc-topic-name{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;}
+.kc-title{font-family:'Crimson Text',serif;font-size:15px;font-weight:600;margin-bottom:5px;line-height:1.3;}
+.kc-body{font-family:'Crimson Text',serif;font-size:13px;color:#b8b8cc;line-height:1.6;font-style:italic;}
+.kc-source{font-size:9px;color:var(--muted);margin-top:7px;text-align:right;letter-spacing:0.5px;}
+.kc-speak-btn{position:absolute;top:10px;right:12px;background:transparent;border:none;cursor:pointer;font-size:13px;opacity:0.45;}
+.kc-speak-btn:active{opacity:1;}
+
+/* REST CARD */
+.rest-card{width:100%;border-radius:12px;padding:12px 14px;
+  background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2);}
+.rest-card-label{font-size:9px;color:var(--rest);text-transform:uppercase;letter-spacing:2px;margin-bottom:5px;font-weight:700;}
+.rest-card-text{font-family:'Crimson Text',serif;font-size:13px;color:#b8c8e8;line-height:1.6;font-style:italic;}
+
+/* CONTROLS */
+.controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;width:100%;}
+.btn{padding:10px 18px;border-radius:10px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+  letter-spacing:0.5px;transition:all 0.15s;min-width:76px;}
+.btn:active{transform:scale(0.96);}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--border);}
+.btn-skip{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-danger{background:rgba(255,107,53,0.12);color:var(--accent2);border:1px solid rgba(255,107,53,0.25);}
+.btn-success{background:var(--success);color:#000;}
+
+/* PROGRESS */
+.prog-wrap{width:100%;}
+.prog-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:5px;}
+.prog-track{height:3px;background:var(--card);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 0.4s ease;}
+
+/* NEXT UP */
+.next-up{width:100%;background:var(--card);border-radius:10px;border:1px solid var(--border);padding:9px 13px;}
+.next-up-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:3px;}
+.next-up-name{font-size:12px;font-weight:500;}
+.next-up-meta{font-size:11px;color:var(--muted);}
+
+/* CARDIO */
+.cardio-cards{display:flex;gap:12px;width:100%;}
+.cardio-card{flex:1;background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:20px 10px;text-align:center;cursor:pointer;transition:all 0.2s;}
+.cardio-card:active{transform:scale(0.97);border-color:var(--accent);}
+.cardio-icon{font-size:30px;margin-bottom:8px;}
+.cardio-name{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;}
+.cardio-dur{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* COMPLETE */
+.complete{text-align:center;padding:30px 14px;width:100%;}
+.complete-emoji{font-size:60px;margin-bottom:10px;}
+.complete-title{font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--accent);letter-spacing:3px;}
+.complete-sub{color:var(--muted);font-size:14px;margin:6px 0 22px;}
+
+/* LIST */
+#panel-list{overflow-y:auto;padding-bottom:16px;}
+.list-section-hdr{padding:12px 16px 5px;font-size:9px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:2px;border-top:1px solid var(--border);
+  position:sticky;top:0;background:var(--bg);z-index:1;}
+.list-item{display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer;
+  border-left:3px solid transparent;transition:all 0.15s;}
+.list-item:active{background:var(--card);}
+.list-item.active{background:rgba(232,255,71,0.06);border-left-color:var(--accent);}
+.list-item.completed{opacity:0.38;}
+.list-item.rest-row{opacity:0.5;}
+.list-item.rest-row.active{opacity:1;background:rgba(59,130,246,0.06);border-left-color:var(--rest);}
+.li-num{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--muted);min-width:20px;}
+.li-info{flex:1;}
+.li-name{font-size:12px;font-weight:500;}
+.li-meta{font-size:10px;color:var(--muted);margin-top:1px;}
+.li-topic{font-size:9px;font-weight:700;letter-spacing:1px;margin-top:2px;}
+.li-check{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--muted);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.li-check.done{background:var(--success);border-color:var(--success);font-size:9px;color:#000;font-weight:700;}
+
+.audio-fab{position:fixed;bottom:calc(16px + var(--safe-bottom));right:16px;
+  width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;z-index:100;
+  box-shadow:0 4px 20px rgba(0,0,0,0.4);}
+
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:0.2}}
+.flicker{animation:flicker 0.35s ease-in-out infinite;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeSlide 0.35s ease forwards;}
+.yt-link{display:inline-block;color:var(--accent);font-size:12px;text-decoration:none;
+  border:1px solid rgba(232,255,71,0.3);padding:7px 16px;border-radius:8px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Brian's Trainer</div>
+    <div class="logo-sub">Mind &amp; Body</div>
+  </div>
+  <div class="hdr-stats">
+    <div class="hdr-stat"><div class="hdr-val" id="hdr-done">0</div><div class="hdr-lbl">Done</div></div>
+    <div class="hdr-stat"><div class="hdr-val" id="hdr-total">—</div><div class="hdr-lbl">Total</div></div>
+    <div class="hdr-stat"><div class="hdr-val" id="hdr-time">0:00</div><div class="hdr-lbl">Elapsed</div></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" id="tab-workout" onclick="switchTab('workout')">Workout</div>
+  <div class="tab" id="tab-list" onclick="switchTab('list')">All Exercises</div>
+</div>
+
+<div class="panel active" id="panel-workout">
+
+  <div id="screen-start" class="start-screen">
+    <div class="start-title">Let's Go!</div>
+    <div class="start-sub">Train your body. Feed your mind.</div>
+    <div class="start-stats">
+      <div class="ss-item"><div class="ss-val" id="sum-ex">0</div><div class="ss-lbl">Exercises</div></div>
+      <div class="ss-item"><div class="ss-val" id="sum-min">0</div><div class="ss-lbl">Minutes</div></div>
+      <div class="ss-item"><div class="ss-val" id="sum-rest">0</div><div class="ss-lbl">Rests</div></div>
+    </div>
+    <div class="topic-pills">
+      <span class="topic-pill" style="background:rgba(192,132,252,0.15);color:#c084fc">Shakespeare</span>
+      <span class="topic-pill" style="background:rgba(245,158,11,0.15);color:#f59e0b">Gilgamesh</span>
+      <span class="topic-pill" style="background:rgba(239,68,68,0.15);color:#ef4444">Egypt</span>
+      <span class="topic-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8">Greece &amp; Iliad</span>
+      <span class="topic-pill" style="background:rgba(251,146,60,0.15);color:#fb923c">Ancient India</span>
+      <span class="topic-pill" style="background:rgba(163,230,53,0.15);color:#a3e635">The Stoics ✦</span>
+      <span class="topic-pill" style="background:rgba(232,121,249,0.15);color:#e879f9">Alexander ✦</span>
+    </div>
+    <button class="btn btn-primary" style="font-size:16px;padding:14px 44px;width:100%;max-width:280px" onclick="startWorkout()">START WORKOUT</button>
+  </div>
+
+  <div id="screen-active" style="display:none;width:100%;flex-direction:column;align-items:center;gap:10px;">
+    <div class="prog-wrap">
+      <div class="prog-labels"><span id="prog-label">0 of 0</span><span id="prog-pct">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div id="ex-badge" class="phase-badge badge-core">Core</div>
+    <div id="ex-title" class="ex-big-title">High Plank</div>
+    <div id="target-wrap" class="target-pill" style="display:none">Target: <span id="target-txt"></span></div>
+    <div class="timer-wrap">
+      <svg class="timer-svg" viewBox="0 0 170 170">
+        <circle class="timer-bg" cx="85" cy="85" r="75"/>
+        <circle class="timer-prog" id="timer-ring" cx="85" cy="85" r="75"
+          stroke-dasharray="471.2" stroke-dashoffset="0" stroke="#e8ff47"/>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-digits" id="timer-digits">0:00</div>
+        <div class="timer-sub">remaining</div>
+      </div>
+    </div>
+    <div id="knowledge-card" class="knowledge-card" style="display:none;">
+      <button class="kc-speak-btn" onclick="speakCurrentContent()" title="Read aloud">🔊</button>
+      <div class="kc-topic-bar">
+        <div class="kc-dot" id="kc-dot"></div>
+        <div class="kc-topic-name" id="kc-topic-name"></div>
+      </div>
+      <div class="kc-title" id="kc-title"></div>
+      <div class="kc-body" id="kc-body"></div>
+      <div class="kc-source" id="kc-source"></div>
+    </div>
+    <div id="rest-card" class="rest-card" style="display:none;">
+      <div class="rest-card-label">Coach Says</div>
+      <div class="rest-card-text" id="rest-card-text"></div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-ghost" id="pause-btn" onclick="togglePause()">Pause</button>
+      <button class="btn btn-skip" onclick="skipEx()">Skip →</button>
+      <button class="btn btn-danger" onclick="confirmReset()">Restart</button>
+    </div>
+    <div id="next-up" class="next-up" style="display:none;">
+      <div class="next-up-lbl">Next Up</div>
+      <div class="next-up-name" id="next-name"></div>
+      <div class="next-up-meta" id="next-meta"></div>
+    </div>
+  </div>
+
+  <div id="screen-cardio" style="display:none;width:100%;flex-direction:column;align-items:center;gap:14px;padding:8px;">
+    <div class="phase-badge badge-cardio">Cardio Finisher</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;text-align:center;">Choose Cardio</div>
+    <div style="color:var(--muted);font-size:13px;text-align:center;">5-min rest done. Pick your finisher:</div>
+    <div class="cardio-cards">
+      <div class="cardio-card" onclick="startCardio('kettlebell')">
+        <div class="cardio-icon">🏋️</div>
+        <div class="cardio-name">Kettlebell</div>
+        <div class="cardio-dur">20 Minutes</div>
+      </div>
+      <div class="cardio-card" onclick="startCardio('peloton')">
+        <div class="cardio-icon">🚴</div>
+        <div class="cardio-name">Peloton</div>
+        <div class="cardio-dur">30 Minutes</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-cardio-timer" style="display:none;width:100%;flex-direction:column;align-items:center;gap:14px;padding:8px;">
+    <div id="cardio-badge" class="phase-badge badge-cardio">Kettlebell</div>
+    <div id="cardio-title" style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;text-align:center;">Kettlebell</div>
+    <div id="yt-link-wrap" style="display:none;"><a class="yt-link" href="https://www.youtube.com/watch?v=ptdB52ggDvo" target="_blank">▶ Open YouTube Video</a></div>
+    <div class="timer-wrap">
+      <svg class="timer-svg" viewBox="0 0 170 170">
+        <circle class="timer-bg" cx="85" cy="85" r="75"/>
+        <circle class="timer-prog" id="cardio-ring" cx="85" cy="85" r="75"
+          stroke-dasharray="471.2" stroke-dashoffset="0" stroke="#22c55e"/>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-digits" id="cardio-digits">20:00</div>
+        <div class="timer-sub">remaining</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-ghost" id="cardio-pause-btn" onclick="toggleCardioPause()">Pause</button>
+      <button class="btn btn-success" onclick="finishWorkout()">Finish ✓</button>
+    </div>
+  </div>
+
+  <div id="screen-complete" style="display:none;width:100%;">
+    <div class="complete">
+      <div class="complete-emoji">🔥</div>
+      <div class="complete-title">Crushed It!</div>
+      <div class="complete-sub">Body trained. Mind fed. Outstanding, Brian.</div>
+      <div class="start-stats" style="margin-bottom:22px;">
+        <div class="ss-item"><div class="ss-val" id="fin-ex">0</div><div class="ss-lbl">Exercises</div></div>
+        <div class="ss-item"><div class="ss-val" id="fin-min">0</div><div class="ss-lbl">Minutes</div></div>
+      </div>
+      <button class="btn btn-primary" style="font-size:15px;padding:13px 34px;width:100%;max-width:280px;" onclick="resetWorkout()">Do It Again Tomorrow</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="panel" id="panel-list"></div>
+<div class="audio-fab" id="audio-fab" onclick="toggleAudio()">🔊</div>
+
+<script>
+const TOPICS={
+  shakespeare:{name:'SHAKESPEARE',color:'#c084fc'},
+  gilgamesh:{name:'GILGAMESH',color:'#f59e0b'},
+  egypt:{name:'EGYPT',color:'#ef4444'},
+  greece:{name:'GREECE & THE ILIAD',color:'#38bdf8'},
+  india:{name:'ANCIENT INDIA',color:'#fb923c'},
+  stoics:{name:'THE STOICS ✦',color:'#a3e635'},
+  alexander:{name:'ALEXANDER ✦',color:'#e879f9'},
+};
+
+const KNOWLEDGE=[
+  // SHAKESPEARE
+  {topic:'shakespeare',title:'What a piece of work is a man',
+   body:'"What a piece of work is a man! How noble in reason, how infinite in faculty! In form and moving how express and admirable! In action how like an angel! In apprehension how like a god!" Hamlet speaks this in Act II — but he is in despair, not wonder. The speech is simultaneously a celebration of humanity and an admission that he can feel none of its beauty. Shakespeare at his most devastating.',
+   source:'Hamlet, Act II Scene 2 — c.1600',
+   speak:'Shakespeare writes in Hamlet: What a piece of work is a man. How noble in reason. In action how like an angel. In apprehension how like a god. Yet Hamlet speaks these words from the bottom of despair — a man who can see human greatness but no longer feel any of it.'},
+  {topic:'shakespeare',title:'The quality of mercy',
+   body:'"The quality of mercy is not strained; it droppeth as the gentle rain from heaven upon the place beneath. It is twice blest: it blesseth him that gives and him that takes." Portia speaks this in The Merchant of Venice — one of the most beautiful legal arguments in literature. Justice alone is tyranny. Mercy ennobles the judge as much as it saves the accused.',
+   source:'The Merchant of Venice, Act IV — c.1597',
+   speak:'Portia argues in The Merchant of Venice: The quality of mercy is not strained. It droppeth as the gentle rain from heaven. It is twice blessed — it blesses the one who gives it and the one who receives it. Shakespeare believed justice without mercy was simply tyranny.'},
+  {topic:'shakespeare',title:'Tomorrow and tomorrow and tomorrow',
+   body:'"Tomorrow, and tomorrow, and tomorrow, creeps in this petty pace from day to day, to the last syllable of recorded time; and all our yesterdays have lighted fools the way to dusty death." Macbeth speaks this after learning Lady Macbeth is dead. In thirty words Shakespeare captures the dread that life is meaningless repetition — a horror Macbeth brought entirely on himself through his own ambition.',
+   source:'Macbeth, Act V Scene 5 — c.1606',
+   speak:'Macbeth, having murdered his king and destroyed his soul, says: Tomorrow and tomorrow and tomorrow creeps in this petty pace from day to day. All our yesterdays have lighted fools the way to dusty death. He built his life toward power — and found only emptiness there.'},
+  {topic:'shakespeare',title:'The fault, dear Brutus',
+   body:'"The fault, dear Brutus, is not in our stars, but in ourselves, that we are underlings." Cassius speaks this to persuade Brutus to join the conspiracy. It is one of Shakespeare\'s most radical ideas: fate is not written in the heavens. It is made by human choices. We are not victims of destiny — we are architects of our own condition. Every decision is a form of authorship.',
+   source:'Julius Caesar, Act I Scene 2 — c.1599',
+   speak:'Cassius tells Brutus: The fault, dear Brutus, is not in our stars, but in ourselves, that we are underlings. Shakespeare\'s radical claim: we are not victims of fate. Every choice, every act of courage or cowardice — that is what writes your story. You are the author.'},
+  {topic:'shakespeare',title:'All the world\'s a stage',
+   body:'"All the world\'s a stage, and all the men and women merely players; they have their exits and their entrances, and one man in his time plays many parts." Jacques in As You Like It lists the seven ages of man — from infant to soldier to the final "second childishness." Shakespeare saw life as performance, each age demanding a different role from us whether we choose it or not.',
+   source:'As You Like It, Act II — c.1599',
+   speak:'Shakespeare writes: All the world\'s a stage, and all the men and women merely players. One man in his time plays many parts — seven ages in all. Infant, schoolboy, lover, soldier, judge, old man, and finally second childhood. Sans teeth, sans eyes, sans taste, sans everything.'},
+  {topic:'shakespeare',title:'To thine own self be true',
+   body:'"This above all: to thine own self be true, and it must follow, as the night the day, thou canst not then be false to any man." Polonius gives this advice before his son leaves for France. The magnificent irony: Polonius himself is a scheming, self-deceiving politician who never once followed it. Shakespeare may have intended the wisdom as hollow — great advice from a man who never lived it.',
+   source:'Hamlet, Act I Scene 3 — c.1600',
+   speak:'Polonius advises: To thine own self be true, and thou canst not then be false to any man. The irony: Polonius is a spy and a flatterer who never followed his own advice. Some of literature\'s wisest words spoken by one of its greatest fools.'},
+
+  // GILGAMESH
+  {topic:'gilgamesh',title:'The world\'s first hero',
+   body:'Gilgamesh is the oldest recorded heroic narrative — written on clay tablets in ancient Sumer around 2100 BCE, nearly a thousand years before Homer. Gilgamesh was a real king of Uruk in Mesopotamia (modern Iraq). The epic asks questions no civilization had asked in writing before: What does it mean to be mortal? Can friendship redeem a violent man? Is there meaning after loss?',
+   source:'Epic of Gilgamesh — c.2100 BCE, Sumer',
+   speak:'Gilgamesh is the world\'s oldest heroic narrative, written on clay tablets four thousand years ago in ancient Sumer. It asks questions no civilization had put in writing before: What does it mean to be mortal? Can friendship redeem a violent man? What remains after loss? Everything you find in later literature — Homer, the Bible, Shakespeare — has roots here.'},
+  {topic:'gilgamesh',title:'Enkidu — the wild man',
+   body:'Enkidu is created from clay and wilderness to humble the tyrant Gilgamesh. He lives among animals, drinking at their watering holes, until a woman named Shamhat civilizes him over seven days. When Enkidu fights Gilgamesh, they become inseparable brothers. The epic\'s first lesson: it takes a true equal — not a subject, not a servant — to actually know yourself.',
+   source:'Epic of Gilgamesh, Tablet I — c.2100 BCE',
+   speak:'Enkidu is made from clay and wilderness, living among animals, until he is civilized over seven days. He travels to Uruk and fights Gilgamesh. They become brothers for life. The epic\'s first lesson: it takes a genuine equal — not a servant, not an admirer — to truly know yourself.'},
+  {topic:'gilgamesh',title:'When Enkidu dies',
+   body:'When Enkidu dies — punished by the gods for killing the Bull of Heaven — Gilgamesh is shattered. For the first time he confronts mortality. He refuses to bury his friend for seven days and nights, watching the body, until a maggot drops from Enkidu\'s nose. Only then does he accept death. This is one of the earliest and most raw depictions of grief in all of human literature.',
+   source:'Epic of Gilgamesh, Tablet VII — c.2100 BCE',
+   speak:'When Enkidu dies, Gilgamesh refuses to bury him for seven days, watching the body, until a maggot falls from Enkidu\'s nose. Only then does he accept death. Written four thousand years ago — one of the earliest and most devastating depictions of grief in all human literature.'},
+  {topic:'gilgamesh',title:'The quest for immortality',
+   body:'After Enkidu\'s death, Gilgamesh travels to the edge of the world seeking eternal life. He finds a plant at the bottom of the ocean, dives for it, retrieves it — and a snake steals it while he sleeps. He returns to Uruk with nothing. The epic\'s answer to mortality, written 4,000 years ago: there is no cure. Build something beautiful. Accept that it ends.',
+   source:'Epic of Gilgamesh, Tablets IX–XI — c.2100 BCE',
+   speak:'Gilgamesh finds a plant of immortality at the bottom of the sea — and a snake steals it while he sleeps. He returns home with nothing. The epic\'s answer to the fear of death, written four thousand years ago: there is no cure. Accept it. Live fully within the time you have.'},
+  {topic:'gilgamesh',title:'Siduri\'s advice — the oldest carpe diem',
+   body:'"When the gods created mankind, they allotted death to mankind, but life they retained in their own keeping. As for you, Gilgamesh, let your belly be full, make merry each day… gaze upon the child who holds your hand, let your wife delight in your embrace." The tavern keeper Siduri tells this to the grief-crazed Gilgamesh in 2100 BCE. The oldest written argument for living in the present.',
+   source:'Epic of Gilgamesh, Tablet X — c.2100 BCE',
+   speak:'The tavern keeper Siduri tells Gilgamesh: When the gods created mankind, they gave us death but kept life for themselves. So let your belly be full. Make merry each day. Let your wife delight in your embrace. Written in 2100 BCE — the oldest argument in literature for living fully in the present moment.'},
+
+  // EGYPT
+  {topic:'egypt',title:'The Weighing of the Heart',
+   body:'Central to Egyptian belief was the "Weighing of the Heart" — after death, the god Anubis weighed your heart against the feather of Ma\'at (truth and justice). If your heart was heavy with sin, the monster Ammit devoured it and you ceased to exist entirely. If light, you entered eternal paradise. The Egyptians believed the heart — not the brain — was the seat of intelligence, character, and the soul.',
+   source:'Book of the Dead — c.1550 BCE, New Kingdom Egypt',
+   speak:'After death, the god Anubis weighed your heart against a feather of truth. Too heavy with sin, and the monster Ammit devoured it — total annihilation. Light and just, and you entered paradise. The Egyptians believed the heart, not the brain, held your intelligence and your soul. Every decision in life was, quite literally, a matter of the heart.'},
+  {topic:'egypt',title:'Ramesses II — history\'s greatest spin doctor',
+   body:'Ramesses II ruled Egypt for 66 years and became its most celebrated pharaoh — largely through brilliant propaganda. After the Battle of Kadesh against the Hittites (essentially a draw), he commissioned massive temple carvings declaring himself the sole victor, slaughtering enemies alone while the gods watched in admiration. Modern scholars increasingly believe he was less a military genius than the ancient world\'s most effective self-promoter.',
+   source:'Reign of Ramesses II — 1279–1213 BCE',
+   speak:'Ramesses the Second ruled Egypt for 66 years and covered every temple with carvings of himself defeating armies alone. The Battle of Kadesh he called his greatest triumph — it was essentially a draw. Modern scholars now believe he was less a military genius than the ancient world\'s greatest spin doctor. The first man in history to fully understand the power of narrative.'},
+  {topic:'egypt',title:'Cleopatra spoke nine languages',
+   body:'Cleopatra VII was ethnically Greek — a descendant of Ptolemy, one of Alexander\'s generals. She was the first ruler of her dynasty to actually learn Egyptian. She also spoke nine languages total. Far from the Hollywood seductress, she was a mathematician, philosopher, and the most politically astute ruler of her era — who nearly succeeded in building a combined Roman-Egyptian empire before Octavian defeated her.',
+   source:'Cleopatra VII — 69–30 BCE, Ptolemaic Egypt',
+   speak:'Cleopatra was ethnically Greek — the first of her dynasty to bother learning Egyptian. She spoke nine languages and was a mathematician and philosopher. Far from a seductress, she was the most politically brilliant ruler of her era, who came within reach of merging Rome and Egypt into the greatest empire the world had ever seen.'},
+  {topic:'egypt',title:'The pyramids were not built by slaves',
+   body:'For centuries it was assumed the pyramids were built by enslaved people. Archaeology has overturned this entirely. Workers were paid, well-fed, given medical care — healed bones have been found in their cemetery. They had job titles, took pride in their gangs (one called themselves "Friends of Khufu"), and were buried with honor near the pyramid they built. One of history\'s greatest feats of voluntary organized labor.',
+   source:'Giza Pyramid Complex — c.2560 BCE',
+   speak:'The pyramids were not built by slaves. Archaeology shows the workers were paid, fed, and given excellent medical care. They had job titles and called their work gangs by proud names like Friends of Khufu. They were buried with honor near the pyramids they built. One of the great myths of history — overturned by a cemetery.'},
+  {topic:'egypt',title:'Akhenaten — the erased pharaoh',
+   body:'Akhenaten (1353–1336 BCE) committed the most radical act in Egyptian history: he abolished the entire pantheon of gods and declared there was only one — the Aten, the sun disc. He rewrote art, moved the capital, and may have influenced later monotheistic religion. After his death, his successors erased him so completely from history that he was entirely unknown until the 19th century.',
+   source:'Akhenaten — Amarna Period, 1353–1336 BCE',
+   speak:'Akhenaten abolished all the gods of Egypt and replaced them with one — the sun. He rewrote art, moved the capital, and may have seeded the later birth of monotheism. After his death, his successors were so threatened by his legacy that they erased him from every monument. He was completely unknown to history until the nineteenth century.'},
+
+  // GREECE
+  {topic:'greece',title:'Achilles and the choice',
+   body:'The Iliad opens with the rage of Achilles — but his defining moment is a choice Homer reveals earlier: Achilles could live a long, forgotten life, or a short, glorious one. He chose glory. This was the Greek ideal of kleos — fame that outlives death. Every Greek hero was defined by it. The Iliad asks without ever quite answering: is a life of legendary suffering worth more than an ordinary life of peace?',
+   source:'The Iliad — Homer, c.750 BCE',
+   speak:'Achilles could live long and be forgotten, or die young and be remembered forever. He chose glory. This is kleos — the Greek ideal of fame that outlives death. The Iliad asks over twenty-four books whether that choice was worth it. Homer never quite answers. Perhaps because the answer changes depending on who is asking.'},
+  {topic:'greece',title:'Hector removes his helmet',
+   body:'While Achilles is the greatest warrior in the Iliad, Hector of Troy is arguably its truest hero. He fights not for glory but for his wife Andromache and his infant son Astyanax. In Book VI he removes his helmet because the bronze crest frightens the child — a warrior father who scares his own baby. Hector knows he will die and fights anyway. It is one of the most quietly devastating scenes in all ancient literature.',
+   source:'The Iliad, Book VI — Homer, c.750 BCE',
+   speak:'Hector of Troy is the Iliad\'s truest hero. He fights not for glory but for his family. In Book Six he removes his helmet because its bronze crest frightens his baby son. A great warrior, terrifying his own child. Hector knows he will die. He fights anyway. Homer understood that real courage is not the absence of fear — it is what you do while afraid.'},
+  {topic:'greece',title:'Socrates — the gadfly of Athens',
+   body:'"The unexamined life is not worth living." Socrates said this at his own trial, facing a death sentence at age 70. Accused of corrupting Athenian youth, he refused to stop philosophizing, refused to flee into exile, and drank hemlock with calm discussion of the soul\'s immortality. His student Plato recorded his last hours in the Phaedo. Socrates practiced what he preached to the very end.',
+   source:'Apology — Plato, c.399 BCE',
+   speak:'Socrates said: The unexamined life is not worth living — at his own trial, facing death. He refused to stop philosophizing, refused to flee, and drank hemlock at seventy years old. His student Plato recorded that Socrates spent his final hours calmly arguing the soul is immortal. He is perhaps the only philosopher in history who fully practiced what he preached.'},
+  {topic:'greece',title:'Thermopylae — fighting in the shade',
+   body:'In 480 BCE, 300 Spartans under King Leonidas held the pass of Thermopylae against perhaps 100,000 Persians for three days. When told the Persian arrows would blot out the sun, a Spartan soldier reportedly replied: "Good — then we will fight in the shade." All 300 died. Their sacrifice delayed Xerxes long enough for the Greek fleet to regroup at Salamis. Western civilization survived by three days.',
+   source:'Battle of Thermopylae — 480 BCE',
+   speak:'Three hundred Spartans held a mountain pass against 100,000 Persians for three days. When told Persian arrows would blot out the sun, a Spartan said: Good — then we will fight in the shade. All three hundred died. Their sacrifice gave Greece time to prepare — and Western civilization survived by three days. The Spartans asked for no monument. They were the monument.'},
+  {topic:'greece',title:'The Odyssey — the long way home',
+   body:'The Odyssey follows Odysseus on his ten-year journey home from Troy — through Cyclops, Sirens, and the goddess Circe. But its deepest theme is identity under pressure: Odysseus must constantly resist the temptation to become someone else. When he finally arrives home after twenty years, disguised as a beggar, only his old dog Argos recognizes him. Argos wags his tail once and dies. Homer understood loyalty.',
+   source:'The Odyssey — Homer, c.725 BCE',
+   speak:'The Odyssey is about ten years of a man trying to get home. But its real theme is identity under pressure — resisting every temptation to become someone else, to forget who you are. When Odysseus finally returns after twenty years, disguised as a beggar, only his old dog recognizes him. The dog wags his tail once and dies. Homer understood what loyalty really means.'},
+
+  // INDIA
+  {topic:'india',title:'The Bhagavad Gita — act without attachment',
+   body:'"You have a right to perform your duty, but not to the fruits of your actions." On the eve of battle, the warrior Arjuna refuses to fight his own relatives. The god Krishna\'s answer became one of the foundations of Indian philosophy: act rightly, but release your attachment to the outcome. Do not act for reward or from fear of consequences. Do what is right because it is right. This is karma yoga.',
+   source:'Bhagavad Gita, Chapter 2 — c.200 BCE–200 CE',
+   speak:'On the eve of battle, the warrior Arjuna refuses to fight his own cousins. The god Krishna tells him: You have a right to perform your duty, but not to the fruits of your actions. Act rightly. Do not cling to outcomes. Do what is correct because it is correct — not for reward, not from fear. Written two thousand years ago in ancient India, and still one of the most powerful ideas in human philosophy.'},
+  {topic:'india',title:'Ashoka — the emperor who stopped',
+   body:'Ashoka conquered most of the Indian subcontinent by 261 BCE — then witnessed the carnage of his last battle, the Kalinga War, in which over 100,000 people died. He was so horrified he converted to Buddhism and renounced conquest entirely. He built hospitals for humans and animals, planted trees along roads, and carved messages of compassion on rocks across the empire. One of the only conquerors in history who chose to stop.',
+   source:'Ashoka — Maurya Dynasty, 268–232 BCE',
+   speak:'Ashoka conquered most of India — and then watched 100,000 people die at Kalinga. He was so horrified that he converted to Buddhism and renounced war forever. He built hospitals, planted trees, and engraved messages of compassion on rocks across his entire empire. He is one of the only conquerors in all of history who chose to stop — and is remembered more for that choice than for any victory.'},
+  {topic:'india',title:'Chanakya — before Machiavelli',
+   body:'Chanakya (350–283 BCE) wrote the Arthashastra — a manual of statecraft, military strategy, and economics that predates Machiavelli\'s Prince by 1,800 years. His maxims are ruthlessly practical: "A person should not be too honest. Straight trees are cut first." He believed the ruler\'s duty was to the welfare of the state, not personal virtue. India\'s original political realist — and still startlingly relevant.',
+   source:'Arthashastra — Chanakya, c.300 BCE',
+   speak:'Chanakya wrote the Arthashastra in 300 BCE — a manual of statecraft that predates Machiavelli by 1,800 years. His most famous maxim: A person should not be too honest. Straight trees are cut first. He believed the ruler\'s duty was to the welfare of the state, not personal morality. India\'s original political realist, and still worth reading today.'},
+  {topic:'india',title:'Zero — invented in India',
+   body:'The concept of zero was formalized by the Indian mathematician Brahmagupta in 628 CE. Before zero, mathematics was fundamentally limited — calculations were clumsy, algebra impossible. Zero made calculus conceivable and computing inevitable. Every digital device on earth operates in binary — streams of zeros and ones — a concept whose origin traces directly to ancient Indian mathematics.',
+   source:'Brahmasphutasiddhanta — Brahmagupta, 628 CE',
+   speak:'Zero was invented in India. Brahmagupta, in 628 CE, was the first to formally define zero and its mathematical properties. Before zero, mathematics was crippled. Zero made algebra, calculus, and computing possible. Every phone, every computer, every digital device on earth runs on streams of zeros and ones — an idea that began in ancient India.'},
+  {topic:'india',title:'The Rigveda — older than philosophy',
+   body:'The Rigveda, composed between 1500 and 1200 BCE, is one of the oldest religious texts in human history. Its Hymn of Creation (Nasadiya Sukta) asks: "Who really knows? Who will here proclaim it? Whence was this creation produced? Perhaps it formed itself, or perhaps it did not — the one who looks down upon it from the highest heaven, only he knows — or perhaps he does not know." Three thousand years ago, Indian thinkers were comfortable with radical uncertainty.',
+   source:'Rigveda, Nasadiya Sukta — c.1500–1200 BCE',
+   speak:'The Rigveda, written 3,500 years ago, contains a Hymn of Creation that asks: Who really knows how the universe began? Perhaps even the gods do not know. Three thousand years before modern science, ancient Indian thinkers were sitting with radical uncertainty — not demanding answers, but finding wisdom in the honest admission that some questions may have none.'},
+
+  // STOICS
+  {topic:'stoics',title:'Marcus Aurelius — the reluctant emperor',
+   body:'"You have power over your mind, not outside events. Realize this, and you will find strength." Marcus Aurelius was Emperor of Rome — the most powerful man in the world — and spent his nights writing a private journal of self-criticism never meant to be published. The Meditations are not a guide to commanding others. They are a daily attempt to command himself. He died considering himself still a student of virtue, never its master.',
+   source:'Meditations — Marcus Aurelius, c.161–180 CE',
+   speak:'Marcus Aurelius was Emperor of Rome, and spent his nights writing a private journal never meant to be read. He wrote: You have power over your mind, not outside events. The Meditations are not a guide to ruling others. They are a daily, sometimes desperate, attempt to rule himself. The most powerful man in the world, constantly reminding himself not to become what power usually creates.'},
+  {topic:'stoics',title:'Seneca — it is not that life is short',
+   body:'"It is not that we have a short time to live, but that we waste a great deal of it." Seneca argued that most people live as if they have infinite time — spending it on trivialities, flattery, and other people\'s agendas. A focused life of forty years contains more real living than an unfocused life of eighty. The Stoics were obsessed with the quality of attention brought to each day.',
+   source:'On the Shortness of Life — Seneca, c.49 CE',
+   speak:'Seneca wrote: It is not that we have a short time to live, but that we waste a great deal of it. He argued that most people spend their lives distracted — on trivialities, on flattery, on other people\'s agendas. A focused life of forty years contains more real living than a wasted life of eighty. Are you spending your days, or are you investing them?'},
+  {topic:'stoics',title:'Epictetus — the freed slave',
+   body:'Epictetus was born a slave in Rome around 50 CE. His master once twisted his leg to torture him. Epictetus said calmly: "You will break it." The leg was broken. He said: "Did I not tell you?" He was later freed, became a philosopher, and spent his life teaching that the only true freedom is freedom of the will. External events can break your body. They cannot break your character unless you hand them the means.',
+   source:'Discourses — Epictetus, c.108 CE',
+   speak:'Epictetus was born a slave. His master twisted his leg to torture him. Epictetus said calmly: You will break it. The leg was broken. He said: Did I not tell you? Later freed, he became one of history\'s greatest philosophers. His core teaching: external events can break your body. They cannot touch your character unless you allow it. The prison is always in the mind.'},
+  {topic:'stoics',title:'The dichotomy of control',
+   body:'The central Stoic idea: some things are in our power — our judgments, desires, and responses. Some things are not — our bodies, reputation, wealth, and other people\'s behavior. Wisdom is knowing the difference and investing all energy in what you can actually control. Marcus Aurelius wrote: "Waste no more time arguing what a good man should be. Be one."',
+   source:'Enchiridion — Epictetus, c.135 CE',
+   speak:'The Stoic core: some things are in our power, some are not. Our judgments, our desires, our responses — these we control. Our bodies, our reputation, other people — these we do not. Marcus Aurelius wrote: Waste no more time arguing what a good man should be. Be one. In the time it takes to complain, you could have already acted.'},
+  {topic:'stoics',title:'Amor fati — love your fate',
+   body:'"Do not seek for things to happen as you wish, but wish for the things which happen to be as they are, and you will have a tranquil flow of life." Epictetus taught what Nietzsche later called amor fati — love of fate. Not mere acceptance of hardship, but the active embrace of it as the very material of a meaningful life. The obstacle is not in the way. The obstacle is the way.',
+   source:'Epictetus — Discourses; later: Nietzsche, 1882',
+   speak:'Epictetus taught: Do not seek for things to happen as you wish, but wish for things to be as they are. This is amor fati — love of fate. Not just tolerating hardship, but embracing it as the raw material of a good life. The obstacle is not in the way. The obstacle is the way. Every difficulty is training. Including this one.'},
+
+  // ALEXANDER
+  {topic:'alexander',title:'The Gordian Knot',
+   body:'When Alexander arrived at Gordium in 333 BCE, the city held a famous knot tied to an ox-cart. An oracle declared that whoever untied it would rule Asia. Every conqueror before Alexander had studied it for hours and failed. Alexander looked at it, drew his sword, and cut it in half. Whether literally true or not, it perfectly captures his genius: he refused to accept the constraints of inherited thinking.',
+   source:'Alexander at Gordium — 333 BCE',
+   speak:'At Gordium, Alexander faced the famous Gordian Knot — which an oracle said would be untied only by the future ruler of Asia. Every conqueror before him had studied it for hours and failed. Alexander looked at it, drew his sword, and cut it in half. Whether literally true or not, it captures his genius perfectly: he refused to accept the constraints of how problems were supposed to be solved.'},
+  {topic:'alexander',title:'Tutored by Aristotle',
+   body:'At 13, Alexander was sent to study under Aristotle — the greatest intellect of the ancient world. For three years Aristotle taught him philosophy, medicine, science, and literature. Alexander carried a copy of the Iliad — annotated in Aristotle\'s hand — on every campaign, sleeping with it under his pillow alongside a dagger. He identified personally with Achilles. His mother told him his true father was not Philip of Macedon, but Zeus.',
+   source:'Alexander & Aristotle — c.343–340 BCE',
+   speak:'At thirteen, Alexander was tutored by Aristotle for three years — learning philosophy, medicine, science, and literature. He carried the Iliad, annotated by Aristotle, on every campaign and slept with it under his pillow alongside a dagger. He saw himself as Achilles. His mother told him his real father was Zeus. He believed her.'},
+  {topic:'alexander',title:'The battle of Gaugamela',
+   body:'At Gaugamela in 331 BCE, Alexander faced perhaps 250,000 Persians with 47,000 men. His generals advised a night attack. Alexander refused: "I will not steal my victory." In battle he identified a gap in the Persian line, led his cavalry directly at King Darius, and the entire Persian army broke and fled. He had conquered the largest empire in the world in a single afternoon — at age 25.',
+   source:'Battle of Gaugamela — October 1, 331 BCE',
+   speak:'At Gaugamela, Alexander faced 250,000 Persians with 47,000 men. His generals urged a night attack. Alexander refused: I will not steal my victory. He identified a gap in the Persian line, led his cavalry directly at Darius, and the Persian army broke and fled. He conquered the largest empire in the world in a single afternoon, at twenty-five years old.'},
+  {topic:'alexander',title:'Bucephalus — the horse no one else could ride',
+   body:'When Alexander was 12, his father Philip was shown a magnificent horse called Bucephalus. No one could mount it — it threw every rider. Philip ordered it removed. Alexander noticed the horse was shying at its own shadow. He turned Bucephalus to face the sun, spoke to him quietly, and rode him easily. Philip reportedly wept and said: "My son, seek a kingdom equal to yourself — Macedonia is too small for you." Bucephalus carried him to India.',
+   source:'Plutarch, Life of Alexander — c.75 CE',
+   speak:'At twelve, Alexander watched a great horse throw every rider. He noticed it was shying at its own shadow. He turned the horse to face the sun and rode him perfectly. His father Philip wept and said: My son, seek a kingdom equal to yourself — Macedonia is too small for you. Bucephalus carried Alexander all the way to India, and when the horse died, Alexander founded a city in his name.'},
+  {topic:'alexander',title:'Last words — to the strongest',
+   body:'After conquering Persia, Egypt, and Central Asia, Alexander\'s army mutinied at the Hyphasis River in India — they refused to go further. He was 28. He locked himself in his tent for three days in fury, then relented. He died in Babylon in 323 BCE at age 32, cause unknown — fever, poisoning, or perhaps a broken spirit after the death of his closest friend Hephaestion. When asked who should inherit his empire, his last words were: "The strongest."',
+   source:'Death of Alexander — June 10, 323 BCE, Babylon',
+   speak:'After conquering the known world, Alexander\'s army mutinied in India — they refused to go further. He was twenty-eight. He locked himself in his tent for three days, then relented. He died in Babylon at thirty-two. When asked who should inherit his empire, his last words were: the strongest. His generals then spent forty years tearing it apart. No one was strong enough.'},
+];
+
+const REST_QUOTES=[
+  "Let your heart rate settle. The work you just put in is already rewriting your metabolism. Every rep is a deposit in the bank.",
+  "Rest is not weakness. It is when your muscles actually grow. Breathe deep. You are exactly where you need to be.",
+  "The people who transform their bodies and the people who don't — the only real difference is they show up the next day. You're here. You're doing it.",
+  "Hydrate if you can. Your muscles are 75% water. Every system in your body right now is asking for it.",
+  "That set you just finished — most men your age are still in bed right now. Remember that.",
+  "The belly fat you want to lose responds most to consistency over intensity. Six days a week of exactly this is the prescription.",
+  "Feel that burn fading? That is your body flooding with recovery hormones. It is fighting for you. Trust the process.",
+  "The compound lifts you're doing — deadlifts, squats, military press — send a hormonal signal across your whole body. Your testosterone is elevated right now.",
+  "Breathe through the nose if you can. It activates your parasympathetic nervous system and actually speeds recovery between sets.",
+  "You are building something here. Not just muscle. Discipline — the kind that transfers into every other part of your life.",
+  "The Stoics had a word for this: prohairesis. The faculty of choice. You chose to be here. That choice, made consistently, is the entire thing.",
+  "Keep the back straight, shoulders down. Your posture during rest trains your posture during the next set.",
+  "Achilles could have chosen a quiet life. He didn't. Neither are you.",
+  "Marcus Aurelius wrote every morning: Begin the morning by saying to yourself — I shall meet with meddling, ungrateful, violent men. But none of that can harm me. Nothing external is harming you here. Just work.",
+  "The ancient Egyptians believed the heart was weighed after death. What would yours weigh right now? Keep making it lighter.",
+];
+
+const exercises=[
+  {s:'Core',    name:'High Plank',                dur:210,type:'exercise',desc:'Shoulders over wrists, body in a straight line. Squeeze everything — glutes, core, quads. No sagging hips.',target:'Hold 3:30'},
+  {s:'Rest',    name:'Rest',                      dur:30, type:'rest'},
+  {s:'Core',    name:'Banana / Reverse Superman', dur:75, type:'exercise',desc:'On your back, arms overhead. Hollow body — lift arms and legs simultaneously. Feel the abs fire.',target:'Hold 1:15'},
+  {s:'Rest',    name:'Rest',                      dur:30, type:'rest'},
+  {s:'Core',    name:'Dead Bug',                  dur:60, type:'exercise',desc:'Lie on back, arms up, knees at 90°. Alternate lowering opposite arm and leg. Press lower back into the floor.',target:'1 minute'},
+  {s:'Core',    name:'Superman',                  dur:75, type:'exercise',desc:'Face down. Arms extended forward. Lift chest, arms, and legs simultaneously. Squeeze glutes at the top.',target:'Hold 1:15'},
+  {s:'Rest',    name:'Rest — Core Complete!',     dur:60, type:'rest'},
+  {s:'Standing',name:'Deadlift',                  dur:60, type:'exercise',desc:'50 LBS. Hip hinge, flat back, drive through heels. Control the descent — do not just drop it.',target:'At least 30 reps'},
+  {s:'Rest',    name:'Rest',                      dur:20, type:'rest'},
+  {s:'Standing',name:'Wall Sit',                  dur:60, type:'exercise',desc:'Back flat on wall, thighs parallel to floor. Hold the burn — dig deep.',target:'60 seconds'},
+  {s:'Rest',    name:'Rest',                      dur:20, type:'rest'},
+  {s:'Standing',name:'Push-Up',                   dur:45, type:'exercise',desc:'Chest to floor, lock out at the top. Full range — no half reps. Core stays tight throughout.',target:'At least 20 reps'},
+  {s:'Rest',    name:'Rest',                      dur:20, type:'rest'},
+  {s:'Standing',name:'Half Push-Up Hold',         dur:30, type:'exercise',desc:'Lower to 90° elbows and HOLD. Feel the chest and tricep burn. Do not give in.',target:'Hold 30 seconds'},
+  {s:'Rest',    name:'Rest',                      dur:20, type:'rest'},
+  {s:'Standing',name:'Russian Twist',             dur:45, type:'exercise',desc:'Feet off ground, lean back slightly. Rotate side to side with full control.',target:'45 seconds'},
+  {s:'Rest',    name:'Rest',                      dur:30, type:'rest'},
+  {s:'Standing',name:'Military Press',            dur:60, type:'exercise',desc:'25 LBS dumbbells. Press overhead to full extension, lower with control. Brace the core.',target:'1 minute'},
+  {s:'Rest',    name:'Rest',                      dur:20, type:'rest'},
+  {s:'Standing',name:'Squats',                    dur:60, type:'exercise',desc:'Feet shoulder-width, chest up, weight in heels. Hit parallel or below. Explode on the way up.',target:'1 minute'},
+  {s:'Rest',    name:'Rest',                      dur:20, type:'rest'},
+  {s:'Standing',name:'Tricep Dip',                dur:45, type:'exercise',desc:'Use a sturdy chair or bench. Lower to 90°, drive up through triceps. No flaring elbows.',target:'45 seconds'},
+  {s:'Rest',    name:'Rest',                      dur:20, type:'rest'},
+  {s:'Standing',name:'Plank + Mountain Climbers', dur:60, type:'exercise',desc:'30 sec high plank, then 30 sec mountain climbers. Drive knees in fast but controlled.',target:'30s plank + 30s climbers'},
+  {s:'Rest',    name:'Rest',                      dur:30, type:'rest'},
+  {s:'Standing',name:'Tricep Halos',              dur:45, type:'exercise',desc:'25 LBS overhead. Circle slowly around your head. Controlled movement — protect the neck.',target:'45 seconds'},
+  {s:'Rest',    name:'Rest',                      dur:20, type:'rest'},
+  {s:'Standing',name:'Single-Leg RDL — Left',    dur:30, type:'exercise',desc:'Balance on left leg. Hinge forward with flat back, right leg extends back. Slow and controlled.',target:'30 seconds'},
+  {s:'Rest',    name:'Rest',                      dur:20, type:'rest'},
+  {s:'Standing',name:'Single-Leg RDL — Right',   dur:30, type:'exercise',desc:'Now right leg. Same slow hinge. Slight bend in standing knee. Do not rush it.',target:'30 seconds'},
+  {s:'Standing',name:'Bicep Curls',               dur:45, type:'exercise',desc:'25 LBS per arm. Squeeze at the top, slow negative on the way down. No swinging.',target:'45 seconds'},
+  {s:'Standing',name:'Push-Up Finisher',          dur:45, type:'exercise',desc:'Last push-up set. Give everything you have. Chest to floor. You are almost done.',target:'45 seconds'},
+  {s:'Rest',    name:'Rest',                      dur:20, type:'rest'},
+  {s:'Standing',name:'Side Plank — Left',         dur:30, type:'exercise',desc:'Left forearm down, stack feet. Body in a straight line — no hip drop.',target:'30 seconds'},
+  {s:'Rest',    name:'Rest',                      dur:10, type:'rest'},
+  {s:'Standing',name:'Side Plank — Right',        dur:30, type:'exercise',desc:'Switch sides. Same locked position. Breathe through it. Last exercise!',target:'30 seconds'},
+  {s:'Rest',    name:'Rest — 5 Min Recovery. Cardio Next!',dur:300,type:'rest'},
+];
+
+const topicKeys=['shakespeare','gilgamesh','egypt','greece','india','stoics','alexander'];
+const CIRC=2*Math.PI*75; // 471.2
+
+let curIdx=0,timeLeft=0,timer=null,paused=false,started=false;
+let workoutStart=null,audioOn=true,completed=new Set();
+let cardioTimer=null,cardioTimeLeft=0,cardioPaused=false;
+let currentSpeak='',restCursor=0,sessionOffset=0;
+
+const exCount=exercises.filter(e=>e.type==='exercise').length;
+const restCount=exercises.filter(e=>e.type==='rest').length;
+const totalSec=exercises.reduce((a,e)=>a+e.dur,0);
+document.getElementById('sum-ex').textContent=exCount;
+document.getElementById('sum-min').textContent=Math.round(totalSec/60);
+document.getElementById('sum-rest').textContent=restCount;
+document.getElementById('hdr-total').textContent=exercises.length;
+
+function getKnowledge(idx){
+  const topic=topicKeys[idx%topicKeys.length];
+  const pool=KNOWLEDGE.filter(k=>k.topic===topic);
+  return pool[(idx+sessionOffset)%pool.length];
+}
+function getRestQuote(){return REST_QUOTES[(restCursor++)%REST_QUOTES.length];}
+
+function switchTab(t){
+  ['workout','list'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+    document.getElementById('panel-'+x).classList.toggle('active',x===t);
+  });
+}
+function fmt(s){return Math.floor(s/60)+':'+(s%60).toString().padStart(2,'0');}
+function showOnly(id){
+  ['screen-start','screen-active','screen-cardio','screen-cardio-timer','screen-complete']
+    .forEach(s=>{document.getElementById(s).style.display=(s===id)?'flex':'none';});
+}
+
+function buildList(){
+  const p=document.getElementById('panel-list');p.innerHTML='';
+  let lastSec='',exNum=0;
+  exercises.forEach((ex,i)=>{
+    if(ex.type!=='rest'&&ex.s!==lastSec){
+      const h=document.createElement('div');h.className='list-section-hdr';h.textContent=ex.s;p.appendChild(h);lastSec=ex.s;
+    }
+    if(ex.type==='exercise')exNum++;
+    const row=document.createElement('div');
+    row.className='list-item'+(ex.type==='rest'?' rest-row':'');
+    row.id='li-'+i;row.onclick=()=>{if(started)jumpTo(i);};
+    let topicHtml='';
+    if(ex.type==='exercise'){const k=getKnowledge(i);topicHtml=`<div class="li-topic" style="color:${TOPICS[k.topic].color}">${TOPICS[k.topic].name}</div>`;}
+    row.innerHTML=`<div class="li-num">${ex.type!=='rest'?exNum:'—'}</div><div class="li-info"><div class="li-name">${ex.name}</div><div class="li-meta">${fmt(ex.dur)}</div>${topicHtml}</div><div class="li-check" id="lc-${i}"></div>`;
+    p.appendChild(row);
+  });
+}
+
+function updateList(){
+  exercises.forEach((_,i)=>{
+    const row=document.getElementById('li-'+i);const chk=document.getElementById('lc-'+i);
+    if(!row)return;
+    row.classList.toggle('active',i===curIdx);row.classList.toggle('completed',completed.has(i));
+    chk.className='li-check'+(completed.has(i)?' done':'');chk.textContent=completed.has(i)?'✓':'';
+    if(i===curIdx)row.scrollIntoView({block:'nearest',behavior:'smooth'});
+  });
+  const done=completed.size,total=exercises.length,pct=Math.round(done/total*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=done+' of '+total;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('hdr-done').textContent=done;
+}
+
+function updateRing(){
+  const ex=exercises[curIdx];
+  const ring=document.getElementById('timer-ring');
+  ring.style.strokeDashoffset=CIRC*(1-(1-timeLeft/ex.dur));
+  // correct offset: progress = (dur-timeLeft)/dur
+  ring.style.strokeDashoffset=CIRC*(timeLeft/ex.dur);
+  const d=document.getElementById('timer-digits');
+  d.textContent=fmt(timeLeft);
+  if(ex.type==='rest'){ring.style.stroke='#3b82f6';d.classList.remove('flicker');}
+  else if(timeLeft<=3){ring.style.stroke='#ef4444';d.classList.add('flicker');}
+  else if(timeLeft<=10){ring.style.stroke='#f59e0b';d.classList.remove('flicker');}
+  else{ring.style.stroke='#e8ff47';d.classList.remove('flicker');}
+}
+
+function showEx(idx){
+  const ex=exercises[idx];const isRest=ex.type==='rest';
+  const badge=document.getElementById('ex-badge');
+  badge.textContent=isRest?'Rest':ex.s;
+  badge.className='phase-badge '+(isRest?'badge-rest':ex.s==='Core'?'badge-core':'badge-standing');
+  const titleEl=document.getElementById('ex-title');
+  titleEl.textContent=ex.name;titleEl.className='ex-big-title'+(isRest?' rest-col':'');
+  const tw=document.getElementById('target-wrap');
+  if(ex.target&&!isRest){tw.style.display='block';document.getElementById('target-txt').textContent=ex.target;}
+  else tw.style.display='none';
+
+  const kCard=document.getElementById('knowledge-card');
+  const rCard=document.getElementById('rest-card');
+  kCard.style.display='none';rCard.style.display='none';
+
+  if(isRest){
+    const q=getRestQuote();
+    document.getElementById('rest-card-text').textContent=q;
+    rCard.style.display='block';
+    rCard.classList.remove('fade-in');void rCard.offsetWidth;rCard.classList.add('fade-in');
+    currentSpeak=q;
+  } else {
+    const k=getKnowledge(idx);const t=TOPICS[k.topic];
+    document.getElementById('kc-dot').style.background=t.color;
+    document.getElementById('kc-topic-name').style.color=t.color;
+    document.getElementById('kc-topic-name').textContent=t.name;
+    document.getElementById('kc-title').textContent=k.title;
+    document.getElementById('kc-body').textContent=k.body;
+    document.getElementById('kc-source').textContent=k.source;
+    kCard.style.background=`linear-gradient(135deg,${t.color}09 0%,var(--card) 100%)`;
+    kCard.style.borderColor=t.color+'22';
+    kCard.style.display='block';
+    kCard.classList.remove('fade-in');void kCard.offsetWidth;kCard.classList.add('fade-in');
+    currentSpeak=k.speak||k.body;
+    if(audioOn) setTimeout(()=>speak(currentSpeak),800);
+  }
+
+  const nx=idx+1<exercises.length;
+  document.getElementById('next-up').style.display=nx?'block':'none';
+  if(nx){document.getElementById('next-name').textContent=exercises[idx+1].name;document.getElementById('next-meta').textContent=fmt(exercises[idx+1].dur);}
+
+  timeLeft=ex.dur;updateRing();updateList();
+}
+
+// ── VOICE ENGINE — picks the most natural voice available ──
+let _bestVoice = null;
+let _voicesLoaded = false;
+
+function loadBestVoice() {
+  const voices = speechSynthesis.getVoices();
+  if (!voices.length) return;
+  _voicesLoaded = true;
+
+  // Priority list — best natural/neural voices on Android & desktop
+  // Android: Google voices are neural and sound excellent
+  // iOS: Siri voices (com.apple.ttsbundle) are the best
+  // Desktop Chrome/Edge: Microsoft Neural voices or Google US English
+  const preferred = [
+    // Android Google neural voices (best on mobile)
+    v => v.name === 'Google US English',
+    v => v.name === 'Google UK English Male',
+    v => v.name === 'Google UK English Female',
+    // Microsoft neural voices (Edge / Windows)
+    v => v.name.includes('Microsoft Guy') && v.name.includes('Neural'),
+    v => v.name.includes('Microsoft Davis') && v.name.includes('Neural'),
+    v => v.name.includes('Microsoft Andrew') && v.name.includes('Neural'),
+    v => v.name.includes('Microsoft Eric') && v.name.includes('Neural'),
+    v => v.name.includes('Microsoft Ryan') && v.name.includes('Neural'),
+    v => v.name.includes('Microsoft') && v.name.includes('Neural') && v.lang.startsWith('en'),
+    // Apple natural voices
+    v => v.name === 'Daniel' && v.lang === 'en-GB',
+    v => v.name === 'Karen' && v.lang === 'en-AU',
+    v => v.name === 'Moira' && v.lang === 'en-IE',
+    v => v.name === 'Samantha' && v.lang.startsWith('en'),
+    // Google generic fallback
+    v => v.name.startsWith('Google') && v.lang.startsWith('en'),
+    // Any en-US male-sounding
+    v => v.lang === 'en-US' && (v.name.includes('Male') || v.name.includes('male')),
+    // Any English
+    v => v.lang.startsWith('en'),
+  ];
+
+  for (const test of preferred) {
+    const found = voices.find(test);
+    if (found) { _bestVoice = found; break; }
+  }
+  if (!_bestVoice && voices.length) _bestVoice = voices[0];
+}
+
+// Load voices — they load async on most browsers
+if ('speechSynthesis' in window) {
+  speechSynthesis.addEventListener('voiceschanged', loadBestVoice);
+  // Also try immediately (some browsers have them sync)
+  setTimeout(loadBestVoice, 100);
+}
+
+function speak(txt) {
+  if (!audioOn || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  if (!_voicesLoaded) loadBestVoice();
+
+  const u = new SpeechSynthesisUtterance(txt);
+
+  if (_bestVoice) u.voice = _bestVoice;
+
+  // Tune for naturalness:
+  // Slightly slower than default for clear coaching cues
+  // Slight pitch variation makes it less robotic
+  u.rate  = 0.92;   // A touch slower = clearer, more deliberate
+  u.pitch = 1.05;   // Slight warmth
+  u.volume = 1.0;
+
+  // Android workaround: long utterances get cut off
+  // Split at sentence boundaries for reliability
+  if (txt.length > 200) {
+    const sentences = txt.match(/[^.!?]+[.!?]+/g) || [txt];
+    let delay = 0;
+    sentences.forEach((sentence, i) => {
+      setTimeout(() => {
+        if (!audioOn) return;
+        const su = new SpeechSynthesisUtterance(sentence.trim());
+        if (_bestVoice) su.voice = _bestVoice;
+        su.rate = 0.92; su.pitch = 1.05; su.volume = 1.0;
+        speechSynthesis.speak(su);
+      }, delay);
+      // Rough estimate: ~80ms per character at rate 0.92
+      delay += sentence.length * 55;
+    });
+    return;
+  }
+
+  speechSynthesis.speak(u);
+}
+
+function speakCurrentContent(){speak(currentSpeak);}
+
+let elapsedTick=null;
+function startElapsed(){
+  clearInterval(elapsedTick);
+  elapsedTick=setInterval(()=>{if(workoutStart)document.getElementById('hdr-time').textContent=fmt(Math.floor((Date.now()-workoutStart)/1000));},1000);
+}
+
+function startWorkout(){
+  sessionOffset=Math.floor(Math.random()*6);
+  restCursor=Math.floor(Math.random()*REST_QUOTES.length);
+  started=true;workoutStart=Date.now();
+  showOnly('screen-active');curIdx=0;showEx(0);
+  speak('Workout starting. High Plank, three minutes thirty seconds.');
+  runTimer();startElapsed();
+}
+
+function runTimer(){
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    if(paused)return;
+    if(timeLeft<=3&&timeLeft>0&&exercises[curIdx].type!=='rest')speak(String(timeLeft));
+    timeLeft--;updateRing();
+    if(timeLeft<0){clearInterval(timer);completed.add(curIdx);advance();}
+  },1000);
+}
+
+function advance(){
+  curIdx++;
+  if(curIdx>=exercises.length){showOnly('screen-cardio');speak('Incredible work. Choose your cardio finisher.');return;}
+  const ex=exercises[curIdx];
+  if(ex.type==='rest'){
+    speak(ex.name==='Rest'?'Rest. '+ex.dur+' seconds.':ex.name);
+    showEx(curIdx);runTimer();
+  } else {
+    showEx(curIdx);
+    speak('Next: '+ex.name);
+    runTimer();
+  }
+}
+
+function togglePause(){paused=!paused;document.getElementById('pause-btn').textContent=paused?'Resume':'Pause';speak(paused?'Paused.':'Resuming!');}
+function skipEx(){clearInterval(timer);completed.add(curIdx);advance();}
+function jumpTo(idx){clearInterval(timer);curIdx=idx;paused=false;document.getElementById('pause-btn').textContent='Pause';showEx(idx);runTimer();switchTab('workout');}
+function confirmReset(){if(confirm('Restart the workout from the beginning?'))resetWorkout();}
+
+function resetWorkout(){
+  clearInterval(timer);clearInterval(cardioTimer);clearInterval(elapsedTick);
+  curIdx=0;paused=false;started=false;workoutStart=null;completed.clear();
+  document.getElementById('hdr-done').textContent='0';
+  document.getElementById('hdr-time').textContent='0:00';
+  document.getElementById('pause-btn').textContent='Pause';
+  showOnly('screen-start');buildList();
+}
+
+function startCardio(type){
+  const isKB=type==='kettlebell';const dur=isKB?1200:1800;
+  cardioTimeLeft=dur;
+  document.getElementById('cardio-badge').textContent=isKB?'Kettlebell':'Peloton';
+  document.getElementById('cardio-title').textContent=isKB?'Kettlebell Workout':'Peloton Ride';
+  document.getElementById('yt-link-wrap').style.display=isKB?'block':'none';
+  document.getElementById('cardio-digits').textContent=fmt(dur);
+  document.getElementById('cardio-ring').style.strokeDashoffset=0;
+  showOnly('screen-cardio-timer');
+  speak(isKB?'Kettlebell time. 20 minutes. Open the video and get after it.':'Peloton time. 30 minutes. Clip in and ride.');
+  cardioTimer=setInterval(()=>{
+    if(cardioPaused)return;
+    cardioTimeLeft--;
+    document.getElementById('cardio-digits').textContent=fmt(cardioTimeLeft);
+    document.getElementById('cardio-ring').style.strokeDashoffset=CIRC*(cardioTimeLeft/dur);
+    if(cardioTimeLeft<=0){clearInterval(cardioTimer);finishWorkout();}
+  },1000);
+}
+
+function toggleCardioPause(){cardioPaused=!cardioPaused;document.getElementById('cardio-pause-btn').textContent=cardioPaused?'Resume':'Pause';}
+
+function finishWorkout(){
+  clearInterval(cardioTimer);
+  const min=Math.floor((Date.now()-workoutStart)/1000/60);
+  document.getElementById('fin-ex').textContent=exCount;
+  document.getElementById('fin-min').textContent=min;
+  showOnly('screen-complete');
+  speak('Workout complete. Body trained, mind fed. Outstanding work, Brian. Rest up and we will do it again tomorrow.');
+}
+
+function toggleAudio(){audioOn=!audioOn;document.getElementById('audio-fab').textContent=audioOn?'🔊':'🔇';}
+
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function wl(){try{if('wakeLock'in navigator)await navigator.wakeLock.request('screen');}catch(e){}}wl();
+
+buildList();showOnly('screen-start');
+</script>
+</body>
+</html>
